@@ -1,0 +1,323 @@
+#==================================================================================================
+# This is a sample values for using the ha-app chart for deployment.
+# To full supporting resources of helm chart, please refer to release tag in https://hagithub.home/CDRA/ha-app-chart/releases/
+# The application name (refer to as [release-name]) is supplied when running the helm command on
+# deployment.
+#
+# 
+# IMPORTANT:
+# 1. Take note on those values with comment/value - "<change-it>". You need to change them.
+# 2. For some values, you may use the sample values but you are recommended to adjust according to 
+#    your needs.
+# 3. You need to work with development team so as to set values that suit the application's need.
+#
+#==================================================================================================
+# Default values for react-app-chart.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 1
+
+#==================================================================================================
+# The URL to container image 
+#==================================================================================================
+image:
+  # The path to the container image. 
+  # To values-DEV.yaml, for example, artifactrepo.serverdev.hadev.org.hk:55743/docker-dev-chassis/xxx-xxx-app
+  # To values-xxx.yaml of testing envs for DEV team, for example, artifactrepo.serverdev.hadev.org.hk:55743/docker-rel-chassis/xxx-xxx-app
+  # To values-xxx.yaml of controlled envs for OPS team, for example, artifactrepo.serverdev.hadev.org.hk:55743/docker-prd-chassis/xxx-xxx-app
+  # To values-PRD.yaml, for example, artifactrepo.server.ha.org.hk:55743/docker-prd-chassis/xxx-xxx-app
+  repository: artifactrepo.serverdev.hadev.org.hk:55743/docker-dev-memms/memms-web-svc
+  pullPolicy: Always
+  # By default the tag below is ineffective. It is because the deply-ecp-xxx.yml set the tag which will overrride the value below.
+  tag: latest  
+  
+imagePullSecrets: []
+# If necessary, overrides the branch and chart name in deployment name in ECP.
+# To multiple version app, use this to deploy new version application in another name
+nameOverride: "memms-web-svc"
+# If necessary, overrides the full deployment name in ECP
+fullnameOverride: "memms-web-svc"
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: false
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+service:
+  type: ClusterIP
+  #port: 5000
+  port: 8080  
+  enabled: true
+  name: "memms-web-svc" 
+  #externalPort: "<change-it>" 
+  #internalPort: "<change-it>" 
+
+ingress:
+  enabled: true
+  className: ""
+  annotations:
+    # haproxy.router.openshift.io/timeout: 60s
+    # kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: memms-web-svc-memms-dev-2.tstcld61.server.ha.org.hk
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+    - host: memms-web-svc-memms-dev-2.tstcld61.serverdev.hadev.org.hk
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+resources: {}
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts run on environments with little
+  # resources, such as Minikube. If you do want to specify resources, uncomment the following
+  # lines, adjust them as necessary, and remove the curly braces after 'resources:'.
+  # limits:
+  #   cpu: 100m
+  #   memory: 128Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+configmap:
+  create: false
+  data:
+    SERVER_URL: "<change-it>"     # Depends on your configmap
+    dbconnection: "<change-it>"   # Depends on your configmap
+    
+#==================================================================================================
+# The HA define label for T6 / SC4's alerting purpose. Please provide as the "project code"
+# registered at call center.
+#
+#==================================================================================================
+paas:
+  alert:
+    projectCode: "MEMMS"   # e.g. CMS
+    
+containers:
+  livenessProbe:
+    httpGet:
+      path: /healthcheck
+      port: 8080
+    periodSeconds: 10
+    timeoutSeconds: 30
+    #initialDelaySeconds: 30
+    initialDelaySeconds: 120
+    failureThreshold: 15
+    successThreshold: 1
+  readinessProbe:
+    httpGet:
+      path: /healthcheck
+      port: 8080
+    periodSeconds: 10
+    timeoutSeconds: 6
+    #initialDelaySeconds: 30
+    initialDelaySeconds: 120
+    failureThreshold: 15
+    successThreshold: 1
+
+dbmigrate:
+  enable: false
+
+monitoring:
+  enable: false
+  persistenceVolume:
+    name: hostpathcldlog
+    claimName: ""
+  logPath: ""
+  applPath: ""
+
+persistence:
+  enable: false
+  claimName: ""
+  existingClaim: false
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  annotations: {}
+
+env:
+  - name: MEMMS_DB_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_db_username
+  - name: MEMMS_DB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_db_password
+  - name: MEMMS_DB_URL
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_db_url
+  - name: MEMMS_USERLDAP_URL
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_userldap_url
+  - name: MEMMS_SMB_URL
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_smb_url
+  - name: MEMMS_ERP_URL
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_url
+  - name: MEMMS_ERP_WORKORDER_PUSHDATA_URL
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_workorder_pushdata_url
+  - name: MEMMS_ERP_WORKORDER_GETDATA_URL
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_workorder_getdata_url
+  - name: MEMMS_ERP_WORKORDER_UPLOADFILE_URL
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_workorder_uploadfile_url
+  - name: RESTTEMPLATE_DMZDOMAIN
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: resttemplate_dmzdomain
+  - name: MEMMS_LDAP_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_ldap_username
+  - name: MEMMS_LDAP_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_ldap_password
+  - name: MEMMS_SMB_USER
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_smb_user
+  - name: MEMMS_SMB_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_smb_username
+  - name: MEMMS_SMB_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_smb_password
+  - name: MEMMS_ERP_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_username
+  - name: MEMMS_ERP_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_password
+  - name: MEMMS_ERP_WORKORDER_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_workorder_username
+  - name: MEMMS_ERP_WORKORDER_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_workorder_password
+  - name: MEMMS_ERP_APIGATEWAYKEY
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_apigatewaykey
+  - name: MEMMS_ERP_WORKORDER_APIKEY
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_workorder_apikey
+  - name: MEMMS_ERP_WORKORDER_UPLOADFILE_APIGATEWAYKEY
+    valueFrom:
+      secretKeyRef:
+        name: memms-app
+        key: memms_erp_workorder_uploadfile_apigatewaykey
+  - name: SPRING_QUARTZ_UPLOADERP_JOBFREQUENCY
+    valueFrom:
+        secretKeyRef:
+            name: memms-app
+            key: spring_quartz_uploaderp_jobfrequency
+  - name: SPRING_QUARTZ_GETEAP_JOBFREQUENCY
+    valueFrom:
+        secretKeyRef:
+            name: memms-app
+            key: spring_quartz_geteap_jobfrequency
+  - name: MEMMS_LDAP_BASE
+    valueFrom:
+        secretKeyRef:
+            name: memms-app
+            key: memms_ldap_base
+  - name: MEMMS_SMB_SHARE_FOLDER
+    valueFrom:
+        secretKeyRef:
+            name: memms-app
+            key: memms_smb_share_folder
+  - name: MEMMS_SMB_FILE_FOLDER
+    valueFrom:
+        secretKeyRef:
+            name: memms-app
+            key: memms_smb_file_folder
+  - name: MAIL_SMTP_HOST
+    valueFrom:
+        secretKeyRef:
+            name: memms-app
+            key: mail_smtp_host           
+
+
+initContainers:
+  enable: false
+  image: artifactrepo:55743/remote-docker/busybox
+  volumeMounts: {}
+  command: []
+  args: []

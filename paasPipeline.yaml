@@ -1,0 +1,60 @@
+product: "MEMMS"  #Please find from the Product Profile http://eao.home/pp/index.html?tab=detail&product=APPSVC&module=CDRA
+module: "MEMMS"     #Please find from the Product Profile http://eao.home/pp/index.html?tab=detail&product=APPSVC&module=CDRA
+deployAsLib: false        #default value = false    
+checkErrDC: true         #default value = true
+timeout: 14              # input timeout set to 14 days
+devPipeline:
+  ENV:
+    - DEV:
+        openshiftURL:
+          - https://api.tstcld61.server.ha.org.hk:6443/
+        namespace:
+          - name: memms-dev
+            nameForMapping: dev
+    - SIT:
+        openshiftURL:
+          - https://api.tstcld61.server.ha.org.hk:6443/
+          - https://api.tstcld62.server.ha.org.hk:6443/
+        namespace:
+          - name: memms-sit
+            nameForMapping: sit1
+  fortifyScan: false
+  fortifyScanEnv: SIT    #MANDATORY if fortifyScan = true AND deployAsLib = false
+  sonatypeScan: false  
+  sonatypeScanEnv: SIT   #MANDATORY if sonatypeScan = true AND deployAsLib = false
+  notiEmail: homemmssupp@ho.ha.org.hk
+releasePipeline:
+  ENV:
+    - DEV:
+        openshiftURL:
+          - https://api.tstcld61.server.ha.org.hk:6443/
+        namespace:
+          - name: memms-dev
+            nameForMapping: dev
+    - SIT:
+        openshiftURL:
+          - https://api.tstcld61.server.ha.org.hk:6443/
+          - https://api.tstcld62.server.ha.org.hk:6443/
+        namespace:
+          - name: memms-sit
+            nameForMapping: sit
+    - UAT:
+        openshiftURL:
+          - https://api.tstcld61.server.ha.org.hk:6443/
+        namespace:
+          - name: memms-uat
+            nameForMapping: uat
+    - PRD:
+        envAppDeployApprovers: HO IT&HI MEMMS Support     #AD Group Name for deploy Approver
+        envAppDeployNotifyList: homemmssupp@ho.ha.org.hk     #Group e-mail address for sending deployment notification
+        prodDeploySlaveNamespace: eao-corp-cicd-prd-1  #Temporary. will change to your namespace later. #MANDATORY if PRD zone
+        prodImageStreamNamespace: memms-prd   #MANDATORY if PRD zone
+        openshiftURL:
+          - https://api.prdcld61.server.ha.org.hk:6443/
+          - https://api.prdcld71.server.ha.org.hk:6443/
+        namespace:  
+          - name: memms-prd
+            nameForMapping: PRD1
+          - name: memms-prd
+            nameForMapping: PRD2 
+  notiEmail: homemmssupp@ho.ha.org.hk

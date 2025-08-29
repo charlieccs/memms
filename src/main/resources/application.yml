@@ -1,0 +1,219 @@
+server:
+  port: 8080
+  servlet:
+    context-path:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true
+  tomcat:
+    uri-encoding: UTF-8
+
+management:
+  health:
+    ldap:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+mail:
+  smtp:
+    username: ""
+    password: ""
+#    host: maildevsmtp.serverdev.hadev.org.hk
+    host: ${MAIL_SMTP_HOST}
+    port: 25
+    ssl:
+      trust: true
+    starttls:
+      enable: true
+      required: false
+    socketFactory:
+      fallback: false
+    auth: false
+  sendEmail: true
+  emailDomain: memms@ha.org.hk
+  systemReceiver: memmssystem@ho.ha.org.hk
+spring:
+  data:
+    ldap:
+      repositories:
+        enabled: false
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 60MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MEMMS_DB_URL}
+    username: ${MEMMS_DB_USERNAME}
+    password: ${MEMMS_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  #  elasticsearch:
+  #    uris:http://localhost:9200
+  jpa:
+    generate-ddl: false
+    show-sql: false
+    hibernate:
+      ddl-auto: none
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+  jackson:
+    time-zone: GMT+8
+    date-format: dd/MM/yyyy HH:mm:ss
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  quartz:
+    uploadERP:
+#      job-frequency: 10
+      job-frequency: ${SPRING_QUARTZ_UPLOADERP_JOBFREQUENCY}
+    getEAP:
+#      job-frequency: 10
+      job-frequency: ${SPRING_QUARTZ_GETEAP_JOBFREQUENCY}
+    # Flag for control whether using dummy data
+    dummyData: true
+    # Flag for turn on the Quartz Job
+    auto-startup: false
+    job-rerun: false
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: always
+    properties:
+      org.quartz.jobStore:
+        tablePrefix: QRTZ_
+        driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+        isClustered: true
+      org.quartz.scheduler:
+        instanceId: AUTO
+
+#logging:
+#  config: classpath:logback-spring.xml
+#  level:
+
+jwt:
+  accessSalt: memmsAccesss
+  refreshSalt: memmsRefresh
+  expire:
+    accessToken: 6000000 # 100 minutes
+    refreshToken: 43200000 # 12 hours
+
+memms:
+  maintStaffTokenValidTime: 10 # 10 minutes
+  # userLdap:
+  #   url: ldap://localhost:389
+  #   #    base: DC=gzdev,DC=org,DC=gz
+  #   base: dc=gzdev,dc=org,dc=gz
+  #   user: cn=admin,DC=gzdev,DC=org,DC=gz
+  #   pwd: Pass123456
+  #   ignoreCorpIds: admin
+  #   emailMash: '@dummy'
+  #   displayNameLength: 200
+  #   titleLength: 100
+  #   departmentLength: 100
+  userLdap:
+#    url: ldap://ldapscorpdev.serverdev.hadev.org.hk
+#    base: OU=MPRS,OU=ITIS,DC=corpdev,DC=hadev,DC=org,DC=hk
+#    #    base: CN=Normal Test User 1 HA4,OU=Users,OU=HA4,OU=ITIS,DC=corpdev,DC=hadev,DC=org,DC=hk
+#    prefix: CORPDEV
+#    user: CORPDEV\HA4TESTUSER1
+#    pwd: Welcome123
+    isEnable: Y
+    url: ${MEMMS_USERLDAP_URL}
+    base: ${MEMMS_LDAP_BASE}
+    prefix: ${MEMMS_LDAP_PREFIX}
+    user: ${MEMMS_LDAP_USERNAME}
+    pwd: ${MEMMS_LDAP_PASSWORD}
+  smb:
+    isEnable: Y
+    server:
+#      url: dc1fas8282-smb.corpdev.hadev.org.hk
+#      shareDir: memms_dev01
+#      fileDir: memms_dev
+#      #      domain: corpdev
+#      user: memms_file_use
+#      #      user: corpdev\memms_file_use
+#      password: HA2$admin
+      url: ${MEMMS_SMB_URL}
+      shareDir: ${MEMMS_SMB_SHARE_FOLDER}
+      fileDir: ${MEMMS_SMB_FILE_FOLDER}
+      #      domain: corpdev
+      user: ${MEMMS_SMB_USER}
+      #      user: corpdev\memms_file_use
+      password: ${MEMMS_SMB_PASSWORD}
+    old:
+      server:
+#        #        url: 192.168.102.152
+#        url: dc1fas8282-smb.corpdev.hadev.org.hk
+#        shareDir: memms_dev01
+#        fileDir: memms_dev
+#        #      domain: corpdev
+#        user: memms_file_use
+#        #      user: corpdev\memms_file_use
+#        password: HA2$admin
+        url: ${MEMMS_SMB_URL}
+        shareDir: ${MEMMS_SMB_SHARE_FOLDER}
+        fileDir: ${MEMMS_SMB_FILE_FOLDER}
+        #      domain: corpdev
+        user: ${MEMMS_SMB_USER}
+        #      user: corpdev\memms_file_use
+        password: ${MEMMS_SMB_PASSWORD}
+  svc:
+    erp:
+#      url: https://apim-gateway-dev.serverdev.hadev.org.hk:8443/gateway/erp-eam-eamItemMBMEnquiry/v1/XXEAMmemms/xxeam_item_mbm_info/
+      url: ${MEMMS_ERP_URL}
+      #      url: http://localhost:8080/svc/docTest/testData
+#      username: XXEAM_MEMMS_WS_SUPPORT
+#      password: welcome123
+#      apiGatewayKey: 70633c47-9164-4596-8d98-0a3305949bc1
+      username: ${MEMMS_ERP_USERNAME}
+      password: ${MEMMS_ERP_PASSWORD}
+      apiGatewayKey: ${MEMMS_ERP_APIGATEWAYKEY}
+      workOrder:
+#        username: XXEAM_MEMMS_WS_SUPPORT
+#        password: pstprod2837
+        username: ${MEMMS_ERP_WORKORDER_USERNAME}
+        password: ${MEMMS_ERP_WORKORDER_PASSWORD}
+        apiKey: ${MEMMS_ERP_WORKORDER_APIKEY}
+        pushData:
+#          url: https://erpeapist.home.corp.ha.org.hk:11115/webservices/rest/XXEAMmemmswo/xxeam_memms_wo_creation/
+          url: ${MEMMS_ERP_WORKORDER_PUSHDATA_URL}
+        getData:
+#          url: https://erpeapist.home.corp.ha.org.hk:11115/webservices/rest/XXEAMmemmswo/xxeam_memms_wo_info/
+          url: ${MEMMS_ERP_WORKORDER_GETDATA_URL}
+        uploadFile:
+#          url: https://apim-gateway-dev.server.ha.org.hk:8443/gateway/erpeam-eam-eamWorkOrderFileUpload/v1/uploadfile_req_wo/
+#          apiGatewayKey: 7d62ff20-e36d-44ac-a947-1c37f9ea5755
+          url: ${MEMMS_ERP_WORKORDER_UPLOADFILE_URL}
+          apiGatewayKey: ${MEMMS_ERP_WORKORDER_UPLOADFILE_APIGATEWAYKEY}
+    docCreate:
+      url: http://localhost:8080/document/server
+
+restTemplate:
+  ssl: Y
+  virusScan:
+    runVirusScan: N
+    url: http://wtstappa0a/FMMSVirusScan/api/attachment/virusscanbase64
+  systemLog:
+    turn-on: true
+#  dmzDomain: web-app-memms-dev.tstcld61.server.ha.org.hk/web-svc/
+  dmzDomain: ${RESTTEMPLATE_DMZDOMAIN}
+  userCreateUrl: /ext/user/create
+  userDeleteUrl: /ext/user/delete?userId=
+  userUpdateUrl: /ext/user/update
+  userUpdatePasswordUrl: /ext/user/updatePassword
+  userForgotPasswordUrl: /ext/user/forgotPassword
+
+cache:
+  ttl: 3600 # Time-to-live in seconds
+
+api:
+  key: 3O5OfaV9AbFZMVuwo0HQPwSNBrB3DDfR
+
